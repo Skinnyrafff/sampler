@@ -16,11 +16,13 @@ interface TimelineBlockProps {
 
 function BlockWaveform({ startSample, endSample }: { startSample: number; endSample: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const bufferVersion = useProjectStore((s) => s.bufferVersion);
   const peaks = useMemo(() => {
     const buffer = audioEngine.getBuffer();
     if (!buffer) return null;
     return computePeaks(buffer, startSample, endSample, PEAK_POINTS);
-  }, [startSample, endSample]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startSample, endSample, bufferVersion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

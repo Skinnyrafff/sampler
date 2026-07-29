@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useDroppable, useDraggable } from '@dnd-kit/core';
 import { usePadsStore } from '../../state/padsStore';
 import { useRegionsStore } from '../../state/regionsStore';
+import { useProjectStore } from '../../state/projectStore';
 import { useAudioEngine } from '../../hooks/useAudioEngine';
 import { PAD_KEYS } from '../../hooks/useKeyboardTrigger';
 import { audioEngine } from '../../audio-engine/AudioEngine';
@@ -18,6 +19,7 @@ interface PadProps {
 export function Pad({ index }: PadProps) {
   const pad = usePadsStore((s) => s.pads[index]);
   const regions = useRegionsStore((s) => s.regions);
+  const bufferVersion = useProjectStore((s) => s.bufferVersion);
   const { triggerPad } = useAudioEngine();
 
   const assignedRegion = regions.find((r) => r.id === pad.regionId);
@@ -43,7 +45,7 @@ export function Pad({ index }: PadProps) {
     const buffer = audioEngine.getBuffer();
     if (!buffer) return null;
     return computePeaks(buffer, assignedRegion.startSample, assignedRegion.endSample, PEAK_POINTS);
-  }, [assignedRegion?.id, assignedRegion?.startSample, assignedRegion?.endSample]);
+  }, [assignedRegion?.id, assignedRegion?.startSample, assignedRegion?.endSample, bufferVersion]);
 
   return (
     <div

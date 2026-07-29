@@ -14,7 +14,8 @@
     "idb": "^8.0.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "wavesurfer.js": "^7.12.11",
+    "soundtouchjs": "^0.3.0",
+    "web-audio-beat-detector": "^8.2.37",
     "zustand": "^5.0.14"
   },
   "devDependencies": {

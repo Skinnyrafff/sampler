@@ -42,7 +42,9 @@ export function RegionList() {
           Deshacer
         </button>
       </div>
-      {regions.length === 0 && <p className="region-list-empty">Arrastrá sobre la onda para cortar una región.</p>}
+      {regions.length === 0 && (
+        <p className="region-list-empty">Seleccioná un tramo en la onda y presioná "Cortar" para crear una región.</p>
+      )}
       <ul>
         {regions.map((region) => (
           <RegionItem key={region.id} region={region} />

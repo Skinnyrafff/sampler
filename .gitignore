@@ -12,8 +12,11 @@ dist
 dist-ssr
 *.local
 
-# Archivo de prueba usado durante el desarrollo
+# Archivos de prueba usados durante el desarrollo
 test-tone.wav
+test-clicktrack-*.wav
+public/*.mp3
+public/*.wav
 
 # Editor directories and files
 .vscode/*

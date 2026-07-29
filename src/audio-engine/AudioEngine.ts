@@ -11,8 +11,12 @@ export interface Voice {
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  /** Buffer original decodificado, sin procesar — nunca se sobreescribe. */
+  private originalBuffer: AudioBuffer | null = null;
+  /** Buffer activo para reproducción (original o repitchado offline). */
   private buffer: AudioBuffer | null = null;
   private padChannels: GainNode[] = [];
+  private previewChannel: GainNode | null = null;
   private activeVoices = new Set<Voice>();
 
   private ensureContext(): { ctx: AudioContext; masterGain: GainNode } {
@@ -31,16 +35,32 @@ class AudioEngine {
     return this.ctx?.currentTime ?? 0;
   }
 
+  createBuffer(numberOfChannels: number, length: number, sampleRate: number): AudioBuffer {
+    const { ctx } = this.ensureContext();
+    return ctx.createBuffer(numberOfChannels, length, sampleRate);
+  }
+
   async loadFile(file: File | Blob): Promise<AudioBuffer> {
     const { ctx } = this.ensureContext();
     const arrayBuffer = await file.arrayBuffer();
     const buffer = await ctx.decodeAudioData(arrayBuffer);
+    this.originalBuffer = buffer;
     this.buffer = buffer;
     return buffer;
   }
 
   getBuffer(): AudioBuffer | null {
     return this.buffer;
+  }
+
+  /** El buffer decodificado tal cual, nunca repitchado — base para reprocesar el pitch. */
+  getOriginalBuffer(): AudioBuffer | null {
+    return this.originalBuffer;
+  }
+
+  /** Reemplaza el buffer activo de reproducción (ej. tras un render offline de pitch-shift). */
+  setActiveBuffer(buffer: AudioBuffer): void {
+    this.buffer = buffer;
   }
 
   createChannelGain(): GainNode {
@@ -130,6 +150,18 @@ class AudioEngine {
 
   setPadGain(index: number, value: number): void {
     this.setChannelGain(this.getPadChannel(index), value);
+  }
+
+  private getPreviewChannel(): GainNode {
+    if (!this.previewChannel) {
+      this.previewChannel = this.createChannelGain();
+    }
+    return this.previewChannel;
+  }
+
+  /** Reproducción de preview del editor de waveform (independiente de los pads). */
+  triggerPreview(region: AudioRegionRef, opts: { when?: number } = {}): Voice | null {
+    return this.triggerRegion(region, this.getPreviewChannel(), opts);
   }
 }
 
